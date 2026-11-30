@@ -3,7 +3,7 @@
 //  Lógica: autenticación + roles, navegación, panel de cierre
 //  unificado con estado reactivo (S), cotizador local y salidas.
 // =============================================================
-import { DATA } from './data.js?v=1.35.1';
+import { DATA } from './data.js?v=1.35.2';
 import { COTIZADOR_HORAS } from './cotizador-horas-seed.js?v=1.27.0';
 import { supabaseEnabled } from './src/lib/supabaseClient.js';
 import { signInWithGoogle, signOut, getCurrentSession, loadUserProfile, onAuthStateChange } from './src/lib/auth.js?v=1.34.2';
@@ -13,6 +13,7 @@ import { listarComerciales, agregarComercial, setComercialActivo, leerClaveRadic
 import {
   guardarGestion as sbGuardarGestion,
   listarGestiones as sbListarGestiones,
+  listarGestionesFuturas as sbListarGestionesFuturas,
   listarCasosInternos as sbListarCasosInternos,
   asignarCaso as sbAsignarCaso,
   gestionarCaso as sbGestionarCaso,
@@ -20,7 +21,7 @@ import {
   listarGestionesDeCliente as sbListarGestionesDeCliente,
   buscarWeGoEnFranja as sbBuscarWeGoEnFranja,
   refrescarAsesoresTallerCache
-} from './src/lib/gestiones.js?v=1.35.1';
+} from './src/lib/gestiones.js?v=1.35.2';
 import {
   sugerirClientes as sbSugerirClientes,
   obtenerCliente as sbObtenerCliente,
@@ -1626,7 +1627,15 @@ async function refrescarGestiones(opts){
   if (opts.throttle && Date.now() - (window._lastGesRefresh || 0) < 15000) return;
   window._lastGesRefresh = Date.now();
   try {
-    const rows = await sbListarGestiones({ limite: 500 });
+    // Las 500 más recientes + todas las de We Go/cita futura (piloto #45),
+    // fusionadas por id: las vistas de We Go agendados y citas no deben
+    // depender de cuándo se creó la gestión.
+    const [recientes, futuras] = await Promise.all([
+      sbListarGestiones({ limite: 500 }),
+      sbListarGestionesFuturas().catch(e => { console.warn('[CETA] futuras', e); return []; })
+    ]);
+    const ids = new Set(recientes.map(g => g.id));
+    const rows = [...recientes, ...futuras.filter(g => !ids.has(g.id))];
     conAliases(rows);
     setGestionesLocal(rows);
     // refrescar todo lo que depende de las gestiones

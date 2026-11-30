@@ -377,6 +377,22 @@ export async function listarGestiones(filtros){
   return filas.map(uiDesdeFila);
 }
 
+// Gestiones con We Go o cita de HOY en adelante, sin importar cuándo se
+// crearon (piloto #45): la caché trae solo las 500 más recientes y un We Go
+// agendado con semanas de anticipación quedaba por fuera de la vista.
+export async function listarGestionesFuturas(){
+  requiereSupabase();
+  const p2 = n => String(n).padStart(2, '0');
+  const d = new Date();
+  const hoy = `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const { data, error } = await supabase.from('gestiones').select(SELECT_GESTION)
+    .or(`we_go_fecha.gte.${hoy},cita_fecha.gte.${hoy}`)
+    .order('creado_en', { ascending: false })
+    .limit(1000);
+  if (error) throw new Error('No se pudieron leer las citas futuras: ' + error.message);
+  return (data || []).map(uiDesdeFila);
+}
+
 // Línea de tiempo de la ficha 360: TODAS las gestiones del cliente y/o de
 // sus vehículos (el OR captura los casos internos radicados solo con placa,
 // que no tienen cliente_id), de la más reciente a la más antigua.

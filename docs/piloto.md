@@ -458,3 +458,16 @@ esperaba**, y pantallazo si aplica. Pablo los trae a esta bitácora.
   y Seguimiento; insatisfecho exige observación; km no obligatorio.
   Enum `resultado_gestion` + `encuesta_satisfecho`/`encuesta_insatisfecho`
   (migración `resultado_encuestas`). No aplica al formulario externo.
+- **#44 Inactivar asesor en Configuración fallaba (27/11):** la función
+  `set_asesor_operativo` reiniciaba `colas_rotacion` con un UPDATE sin
+  WHERE; la protección pg_safeupdate de Supabase lo rechaza ("UPDATE
+  requires a WHERE clause") y revierte también el cambio de estado.
+  Corregido con WHERE explícito (`cola in ('A','B')`), migración
+  `fix_set_asesor_operativo_where`. Lección: toda función que actualice
+  tablas completas debe llevar WHERE.
+- **#45 We Go agendados incompletos (30/11, v1.35.2):** la vista leía la
+  caché local, que solo trae las 500 gestiones más recientes por fecha de
+  creación. NXL004 (We Go 04/12, creada el 20/11) era la #559 y quedaba
+  por fuera. Ahora `refrescarGestiones` trae además todas las gestiones
+  con We Go o cita de hoy en adelante (`listarGestionesFuturas`) y las
+  fusiona por id; corrige también citas próximas y el aviso de franja.
