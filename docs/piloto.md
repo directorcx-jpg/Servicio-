@@ -471,3 +471,6 @@ esperaba**, y pantallazo si aplica. Pablo los trae a esta bitácora.
   por fuera. Ahora `refrescarGestiones` trae además todas las gestiones
   con We Go o cita de hoy en adelante (`listarGestionesFuturas`) y las
   fusiona por id; corrige también citas próximas y el aviso de franja.
+  v1.35.3: `setGestionesLocal` recortaba la caché a 500 y volvía a
+  descartar las futuras añadidas al final; ahora conserva siempre las que
+  tienen We Go o cita de hoy en adelante.

@@ -3,7 +3,7 @@
 //  Lógica: autenticación + roles, navegación, panel de cierre
 //  unificado con estado reactivo (S), cotizador local y salidas.
 // =============================================================
-import { DATA } from './data.js?v=1.35.2';
+import { DATA } from './data.js?v=1.35.3';
 import { COTIZADOR_HORAS } from './cotizador-horas-seed.js?v=1.27.0';
 import { supabaseEnabled } from './src/lib/supabaseClient.js';
 import { signInWithGoogle, signOut, getCurrentSession, loadUserProfile, onAuthStateChange } from './src/lib/auth.js?v=1.34.2';
@@ -21,7 +21,7 @@ import {
   listarGestionesDeCliente as sbListarGestionesDeCliente,
   buscarWeGoEnFranja as sbBuscarWeGoEnFranja,
   refrescarAsesoresTallerCache
-} from './src/lib/gestiones.js?v=1.35.2';
+} from './src/lib/gestiones.js?v=1.35.3';
 import {
   sugerirClientes as sbSugerirClientes,
   obtenerCliente as sbObtenerCliente,
@@ -3637,8 +3637,15 @@ const LS_BORRADOR = 'ceta_borrador_gestion';   // borrador de seguridad si falla
 function getGestionesLocal(){
   try { return JSON.parse(localStorage.getItem(LS_GESTIONES) || '[]'); } catch { return []; }
 }
+// Tope de 500 por espacio en localStorage, PERO las gestiones con We Go o
+// cita de hoy en adelante se conservan siempre (piloto #45): el recorte las
+// dejaba por fuera de "We Go agendados" aunque ya se hubieran consultado.
 function setGestionesLocal(list){
-  try { localStorage.setItem(LS_GESTIONES, JSON.stringify((list || []).slice(0, 500))); } catch {}
+  const l = list || [];
+  const hoy = hoyStr();
+  const futura = g => (g.wgFecha && g.wgFecha >= hoy) || (g.fechaCita && g.fechaCita >= hoy);
+  const recorte = [...l.slice(0, 500), ...l.slice(500).filter(futura)];
+  try { localStorage.setItem(LS_GESTIONES, JSON.stringify(recorte)); } catch {}
 }
 function insertarEnCache(fila){
   const list = getGestionesLocal();
