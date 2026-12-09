@@ -3,7 +3,7 @@
 //  Lógica: autenticación + roles, navegación, panel de cierre
 //  unificado con estado reactivo (S), cotizador local y salidas.
 // =============================================================
-import { DATA } from './data.js?v=1.35.3';
+import { DATA } from './data.js?v=1.36.0';
 import { COTIZADOR_HORAS } from './cotizador-horas-seed.js?v=1.27.0';
 import { supabaseEnabled } from './src/lib/supabaseClient.js';
 import { signInWithGoogle, signOut, getCurrentSession, loadUserProfile, onAuthStateChange } from './src/lib/auth.js?v=1.34.2';
@@ -21,7 +21,7 @@ import {
   listarGestionesDeCliente as sbListarGestionesDeCliente,
   buscarWeGoEnFranja as sbBuscarWeGoEnFranja,
   refrescarAsesoresTallerCache
-} from './src/lib/gestiones.js?v=1.35.3';
+} from './src/lib/gestiones.js?v=1.36.0';
 import {
   sugerirClientes as sbSugerirClientes,
   obtenerCliente as sbObtenerCliente,
@@ -1113,7 +1113,26 @@ function ctrlRangoDefecto(){
   const iso = x => x.toISOString().slice(0, 10);
   return { desde: iso(d), hasta: iso(hoy) };
 }
-let ctrlFiltro = { asesor:'', resultado:'', origen:'', ...ctrlRangoDefecto() };
+let ctrlFiltro = { asesor:'', resultado:'', origen:'', servicio:'', sede:'', ...ctrlRangoDefecto() };
+// Tipo de servicio normalizado (la carga masiva puede traer "encuesta marca"):
+// se compara sin mayúsculas ni espacios extra y se muestra con el nombre oficial.
+const normServ = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+function nombreServicio(s){
+  const k = normServ(s);
+  const of = [...(DATA.internos.tiposServicio || []).map(t => t.nombre), ...((DATA.listas || {}).motivos || [])]
+    .find(n => normServ(n) === k);
+  return of || String(s || '').trim();
+}
+// Filtros de Control compartidos por la tabla, el Modo TV y el exporte.
+function filtrarControl(rows){
+  const sv = normServ(ctrlFiltro.servicio);
+  return rows.filter(g =>
+    (!ctrlFiltro.asesor || g.asesorCeta === ctrlFiltro.asesor) &&
+    (!ctrlFiltro.resultado || g.resultado === ctrlFiltro.resultado) &&
+    (!ctrlFiltro.origen || (g.origen || 'Inbound') === ctrlFiltro.origen) &&
+    (!sv || normServ(g.servicio || g.motivo) === sv) &&
+    (!ctrlFiltro.sede || (g.ciudad || '').trim() === ctrlFiltro.sede));
+}
 const CTRL_ORIGENES = ['Inbound','Base','Formulario','Chat MTIC','Otros','Interno','Leads posventa','No ingresó taller'];
 // Resultado de la consulta por rango a Supabase (spec filtro-fecha-radicacion):
 // clave = 'desde|hasta' consultada; rows = gestiones del rango; error para el aviso.
@@ -1503,10 +1522,9 @@ function renderControl(){
     rows = gestionesVisibles().filter(g => g._ts >= d0 && g._ts <= d1);
   }
   const asesores = [...new Set(rows.map(g => g.asesorCeta).filter(Boolean))].sort();
-  const fil = rows.filter(g =>
-    (!ctrlFiltro.asesor || g.asesorCeta === ctrlFiltro.asesor) &&
-    (!ctrlFiltro.resultado || g.resultado === ctrlFiltro.resultado) &&
-    (!ctrlFiltro.origen || (g.origen || 'Inbound') === ctrlFiltro.origen));
+  const servicios = [...new Set(rows.map(g => nombreServicio(g.servicio || g.motivo)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const fil = filtrarControl(rows);
+  ctrlExport = { fil, cargando: rangoCargando, incompleto: !!ctrlRango.error || (supabaseEnabled && (ctrlRango.rows||[]).length >= CTRL_TOPE) };
 
   const total = fil.length;
   const agend = fil.filter(g => esAgendaRes(g.resultado)).length;
@@ -1533,9 +1551,14 @@ function renderControl(){
         <select id="ctrlResultado" style="border:1px solid var(--bd);background:var(--bgs);color:var(--tx);padding:6px;border-radius:5px"><option value="">Todos</option>${Object.entries(RESULT_LABEL).map(([k,v])=>`<option value="${k}" ${ctrlFiltro.resultado===k?'selected':''}>${v}</option>`).join('')}</select></div>
       <div class="ff"><label style="font-size:9px;color:var(--tx3);text-transform:uppercase">Origen</label>
         <select id="ctrlOrigen" style="border:1px solid var(--bd);background:var(--bgs);color:var(--tx);padding:6px;border-radius:5px"><option value="">Todos</option>${CTRL_ORIGENES.map(o=>`<option ${ctrlFiltro.origen===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+      <div class="ff" style="min-width:150px"><label style="font-size:9px;color:var(--tx3);text-transform:uppercase">Tipo de servicio</label>
+        <select id="ctrlServicio" style="border:1px solid var(--bd);background:var(--bgs);color:var(--tx);padding:6px;border-radius:5px"><option value="">Todos</option>${[...new Set([...servicios, ...(ctrlFiltro.servicio?[ctrlFiltro.servicio]:[])])].map(sv=>`<option ${ctrlFiltro.servicio===sv?'selected':''}>${esc(sv)}</option>`).join('')}</select></div>
+      <div class="ff"><label style="font-size:9px;color:var(--tx3);text-transform:uppercase">Sede</label>
+        <select id="ctrlSede" style="border:1px solid var(--bd);background:var(--bgs);color:var(--tx);padding:6px;border-radius:5px"><option value="">Todas</option>${SEDES_CETA.map(sd=>`<option ${ctrlFiltro.sede===sd?'selected':''}>${esc(sd)}</option>`).join('')}</select></div>
       <button class="btn btn-gh" id="ctrlClear"><i class="fas fa-filter-circle-xmark"></i> Limpiar</button>
       <div style="margin-left:auto;display:flex;gap:6px">
         ${supabaseEnabled?`<button class="btn btn-gh" id="ctrlSync" title="Traer las gestiones del equipo"><i class="fas fa-rotate"></i> Actualizar</button>`:''}
+        ${can('exportar')?`<button class="btn btn-gh" id="ctrlExport" title="Descargar en Excel las gestiones que ves en la tabla"><i class="fas fa-file-excel"></i> Exportar Excel</button>`:''}
         ${can('config')?`<button class="btn btn-gh" id="ctrlCols" title="Configurar columnas"><i class="fas fa-gear"></i> Columnas</button>`:''}
         ${can('modoTV')?`<button class="btn btn-gh" id="ctrlTVCfg" title="Elegir qué paneles se proyectan"><i class="fas fa-sliders"></i> Paneles TV</button><button class="btn btn-ac" id="ctrlTV" title="Abrir la ventana del televisor"><i class="fas fa-tv"></i> Modo TV</button>`:''}
       </div>
@@ -1594,7 +1617,10 @@ function renderControl(){
   const a = $('#ctrlAsesor'); if (a) a.addEventListener('change', e => { ctrlFiltro.asesor = e.target.value; renderControl(); });
   const rr = $('#ctrlResultado'); if (rr) rr.addEventListener('change', e => { ctrlFiltro.resultado = e.target.value; renderControl(); });
   const ro = $('#ctrlOrigen'); if (ro) ro.addEventListener('change', e => { ctrlFiltro.origen = e.target.value; renderControl(); });
-  const cl = $('#ctrlClear'); if (cl) cl.addEventListener('click', () => { ctrlFiltro = { asesor:'', resultado:'', origen:'', ...ctrlRangoDefecto() }; renderControl(); });
+  const rsv = $('#ctrlServicio'); if (rsv) rsv.addEventListener('change', e => { ctrlFiltro.servicio = e.target.value; renderControl(); });
+  const rsd = $('#ctrlSede'); if (rsd) rsd.addEventListener('change', e => { ctrlFiltro.sede = e.target.value; renderControl(); });
+  const rex = $('#ctrlExport'); if (rex) rex.addEventListener('click', exportarControlExcel);
+  const cl = $('#ctrlClear'); if (cl) cl.addEventListener('click', () => { ctrlFiltro = { asesor:'', resultado:'', origen:'', servicio:'', sede:'', ...ctrlRangoDefecto() }; renderControl(); });
   // Las fechas NO consultan solas: se aplican con el botón (piloto #10).
   const ap = $('#ctrlAplicar'); if (ap) ap.addEventListener('click', () => {
     const def = ctrlRangoDefecto();
@@ -1613,6 +1639,78 @@ function renderControl(){
   });
   $$('#v-control .ctrl-reasignar').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openReasignar(b.dataset.id); }));
   $$('#v-control .ctrl-row').forEach(tr => tr.addEventListener('click', () => openCaseDetail(tr.dataset.id)));
+}
+
+// ===== Exporte a Excel de Control (spec 2026-11-30-exporte-excel-control) =====
+// Exporta EXACTAMENTE lo que muestra la tabla (rango + filtros). SheetJS se
+// carga por CDN solo al primer uso.
+let ctrlExport = { fil: [], cargando: false, incompleto: false };
+const SHEETJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function cargarSheetJS(){
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((ok, fallo) => {
+    const sc = document.createElement('script');
+    sc.src = SHEETJS_URL;
+    sc.onload = () => window.XLSX ? ok(window.XLSX) : fallo(new Error('XLSX no disponible'));
+    sc.onerror = () => { sc.remove(); fallo(new Error('No cargó la librería de Excel')); };
+    document.head.appendChild(sc);
+  });
+}
+// 'YYYY-MM-DD' (+ 'HH:MM') → Date local, para que Excel lo trate como fecha.
+function aFechaXls(f, h){
+  if (!f) return null;
+  const d = new Date(`${f}T${(h && /^\d{1,2}:\d{2}/.test(h)) ? h.slice(0,5) : '00:00'}`);
+  return isNaN(d.getTime()) ? null : d;
+}
+async function exportarControlExcel(){
+  const { fil, cargando, incompleto } = ctrlExport;
+  if (cargando) { toast('⏳ Espera a que termine de cargar el rango'); return; }
+  if (!fil.length) { toast('No hay gestiones con estos filtros'); return; }
+  if (incompleto && !confirm('Los datos del rango están incompletos (rango muy grande o falló la consulta). ¿Exportar de todas formas lo que se ve en la tabla?')) return;
+  let XLSX;
+  try { XLSX = await cargarSheetJS(); }
+  catch (e) { console.error('[CETA] SheetJS', e); toast('⚠️ No se pudo generar el Excel, intenta de nuevo'); return; }
+  const filas = fil.map(g => ({
+    'Radicado': g._ts ? new Date(g._ts) : null,
+    'Última gestión': g._updated ? new Date(g._updated) : null,
+    'Origen': g.origen || 'Inbound',
+    'Tipo de servicio': nombreServicio(g.servicio || g.motivo),
+    'Resultado': RESULT_LABEL[g.resultado] || g.resultado || '',
+    'Placa': g.placa || '',
+    'Cliente': g.nombre || '',
+    'Teléfono': g.telefono || '',
+    'Sede': g.ciudad || '',
+    'Asesor CETA': g.asesorCeta || g.asignadoAlias || '',
+    'Marca': g.marca || '',
+    'Modelo': g.modelo || '',
+    'Km': g.kmActual ? Number(g.kmActual) || g.kmActual : '',
+    'Fecha cita': aFechaXls(g.fechaCita),
+    'Hora cita': g.horaCita || '',
+    'Asesor taller': g.asesorTaller || '',
+    'We Go': g.weGo || 'No',
+    'Fecha We Go': aFechaXls(g.wgFecha),
+    'Hora We Go': g.wgHora || '',
+    'Observación': g.observacion || '',
+    'Nota del solicitante': g.notaSolicitante || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(filas, { cellDates: true });
+  const cols = Object.keys(filas[0]);
+  const fmt = { 'Radicado':'dd/mm/yyyy hh:mm', 'Última gestión':'dd/mm/yyyy hh:mm', 'Fecha cita':'dd/mm/yyyy', 'Fecha We Go':'dd/mm/yyyy' };
+  const rango = XLSX.utils.decode_range(ws['!ref']);
+  cols.forEach((c, ci) => {
+    if (!fmt[c]) return;
+    for (let r = 1; r <= rango.e.r; r++) { const cell = ws[XLSX.utils.encode_cell({ r, c: ci })]; if (cell && cell.t === 'd') cell.z = fmt[c]; }
+  });
+  const anchos = { 'Radicado':16, 'Última gestión':16, 'Cliente':30, 'Observación':50, 'Nota del solicitante':50, 'Tipo de servicio':18, 'Asesor taller':22 };
+  ws['!cols'] = cols.map(c => ({ wch: anchos[c] || 12 }));
+  ws['!autofilter'] = { ref: ws['!ref'] };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Gestiones');
+  const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const partes = [ctrlFiltro.servicio, ctrlFiltro.sede, ctrlFiltro.origen, ctrlFiltro.asesor, ctrlFiltro.resultado ? RESULT_LABEL[ctrlFiltro.resultado] : ''].filter(Boolean).map(slug);
+  const nombre = `CETA_gestiones_${ctrlFiltro.desde}_a_${ctrlFiltro.hasta}${partes.length ? '_' + partes.join('_') : ''}.xlsx`;
+  XLSX.writeFile(wb, nombre, { cellDates: true });
+  toast(`✅ Exportadas ${filas.length} gestiones`);
 }
 
 // Trae las gestiones del Sheet (todo el equipo) y las fusiona con las locales por id.
@@ -2218,10 +2316,7 @@ async function actualizarTV(){
     } catch (e) { console.warn('[CETA] actualizarTV', e); }
   }
   if (!rows) rows = ctrlRango.rows || gestionesVisibles();
-  const fil = rows.filter(g =>
-    (!ctrlFiltro.asesor || g.asesorCeta === ctrlFiltro.asesor) &&
-    (!ctrlFiltro.resultado || g.resultado === ctrlFiltro.resultado) &&
-    (!ctrlFiltro.origen || (g.origen || 'Inbound') === ctrlFiltro.origen));
+  const fil = filtrarControl(rows);
   try { pintarTV(fil); } catch (e) { console.error('[CETA] pintarTV', e); }
 }
 
@@ -2318,7 +2413,9 @@ function tvHTML(rows){
   const filtros = [ctrlFiltro.desde + ' → ' + ctrlFiltro.hasta,
     ctrlFiltro.asesor ? 'Asesor: ' + ctrlFiltro.asesor : '',
     ctrlFiltro.resultado ? (RESULT_LABEL[ctrlFiltro.resultado] || '') : '',
-    ctrlFiltro.origen ? 'Origen: ' + ctrlFiltro.origen : ''].filter(Boolean).join(' · ');
+    ctrlFiltro.origen ? 'Origen: ' + ctrlFiltro.origen : '',
+    ctrlFiltro.servicio ? 'Servicio: ' + ctrlFiltro.servicio : '',
+    ctrlFiltro.sede ? 'Sede: ' + ctrlFiltro.sede : ''].filter(Boolean).join(' · ');
   const haceMin = tvUltimaOk ? Math.round((Date.now() - tvUltimaOk) / 60000) : null;
   return `<style>
     :root{--bg:#16161f;--bgp:#1e1e2a;--bd:#32323f;--tx:#e8e8f0;--tx3:#8b8b9a;--ac:#E53935;--ok:#22c55e;--in:#38bdf8;--wr:#f59e0b}

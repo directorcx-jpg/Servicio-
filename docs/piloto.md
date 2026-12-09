@@ -474,3 +474,9 @@ esperaba**, y pantallazo si aplica. Pablo los trae a esta bitácora.
   v1.35.3: `setGestionesLocal` recortaba la caché a 500 y volvía a
   descartar las futuras añadidas al final; ahora conserva siempre las que
   tienen We Go o cita de hoy en adelante.
+- **#46 Exporte Excel en Control de Gestión (v1.36.0; spec
+  2026-11-30-exporte-excel-control):** botón "Exportar Excel"
+  (administrador, coordinador, analista; permiso `exportar`) que descarga
+  una fila por gestión con exactamente lo que muestra la tabla. Filtros
+  nuevos en Control y Modo TV: tipo de servicio (sin distinguir
+  mayúsculas/espacios) y sede. SheetJS 0.18.5 por cdnjs al primer uso.
