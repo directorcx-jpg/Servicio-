@@ -3,7 +3,7 @@
 //  Lógica: autenticación + roles, navegación, panel de cierre
 //  unificado con estado reactivo (S), cotizador local y salidas.
 // =============================================================
-import { DATA } from './data.js?v=1.36.0';
+import { DATA } from './data.js?v=1.36.1';
 import { COTIZADOR_HORAS } from './cotizador-horas-seed.js?v=1.27.0';
 import { supabaseEnabled } from './src/lib/supabaseClient.js';
 import { signInWithGoogle, signOut, getCurrentSession, loadUserProfile, onAuthStateChange } from './src/lib/auth.js?v=1.34.2';
@@ -3285,6 +3285,16 @@ function onCotMarca(){
 function onCotCombustion(){ poblarModelos(); u(); }
 function onCotModelo(){ poblarKm(); u(); }
 
+// Texto corto de lo no incluido para el mensaje al cliente. Bujías y tensor
+// solo se nombran en los kilometrajes donde la rutina los pide (piloto #47).
+function textoNoIncluye(q){
+  const partes = ['filtro de aire motor', 'filtro A/C', 'plumillas'];
+  const no = (q.noIncluye || []).join(' ').toLowerCase();
+  if (no.includes('bujías')) partes.push('bujías');
+  if (no.includes('tensor')) partes.push('tensor de la correa');
+  return partes.slice(0, -1).join(', ') + ' ni ' + partes[partes.length - 1];
+}
+
 // Render del detalle de servicios (incluido / no incluido) en el panel.
 function renderCotDetalle(q){
   const box = $('#cotDetalle'); if (!box) return;
@@ -3389,7 +3399,7 @@ function u(){
     if (q.found && q.valorCombo > 0) lineas.push(`✨ Embellecimiento ${f.embellecimiento}: ${fmtCOP(q.valorCombo)}`);
     if (f.fechaCita || f.horaCita) lineas.push(`📅 Cita: ${[f.fechaCita,f.horaCita].filter(Boolean).join(' · ')}${f.asesorTaller?` con ${f.asesorTaller}`:''}`);
     if (S.hasWG) lineas.push('🚗 Incluimos We Go *sin costo*: recogemos su vehículo y se lo devolvemos.');
-    lineas.push('', 'No incluye filtro de aire motor, filtro A/C ni plumillas (sujetos a verificación del técnico).', '', '¡Lo esperamos!');
+    lineas.push('', `No incluye ${textoNoIncluye(q)} (sujetos a verificación del técnico).`, '', '¡Lo esperamos!');
     cli = lineas.join('\n');
 
   } else if (r === 'noc') {

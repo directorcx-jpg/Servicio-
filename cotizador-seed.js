@@ -2,6 +2,8 @@
 // libro "5-Cotizador Manual Mayo Posventa Ceta" (Drive, hoja Kits Kia).
 // Precios: 43 modelos, 439 kits. Combos: 8 opciones.
 // detalleServicios y listas de combustión se conservan del seed anterior.
+// 18/12/2026 (piloto #47): bujías y tensor pasan a noIncluido (sujetos a
+// inspección); ningún kit de Quiter trae bujías. La correa sigue incluida.
 export const COTIZADOR_SEED = {
  "combustion": {
   "Gasolina": [
@@ -3189,8 +3191,7 @@ export const COTIZADOR_SEED = {
     "Inspección Suspensión y soportes",
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
-    "Cambio de bujías",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio filtro de combustible",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Revisión sistema PCV",
@@ -3202,6 +3203,8 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -3584,8 +3587,7 @@ export const COTIZADOR_SEED = {
     "Inspección Suspensión y soportes",
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
-    "Cambio de bujías",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio del líquido refrigerante",
     "Cambio filtro de combustible",
     "Cambio filtro aire depósito combustible (si aplica)",
@@ -3601,6 +3603,8 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -3986,8 +3990,7 @@ export const COTIZADOR_SEED = {
     "Inspección Suspensión y soportes",
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
-    "Cambio de bujías",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio filtro de combustible",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Revisión sistema PCV",
@@ -3999,6 +4002,8 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -4382,7 +4387,7 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
     "Limpieza sensor BPS",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Revisión sistema PCV",
     "Lubricación Cerraduras y Bisagras Puertas",
@@ -4393,6 +4398,7 @@ export const COTIZADOR_SEED = {
     "Rellenar tanque de UREA (AD BLUE)"
    ],
    "noIncluido": [
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -4775,7 +4781,7 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
     "Limpieza sensor BPS",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio del líquido refrigerante",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Cambio Líquido de frenos",
@@ -4790,6 +4796,7 @@ export const COTIZADOR_SEED = {
     "Rellenar tanque de UREA (AD BLUE)"
    ],
    "noIncluido": [
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -5175,7 +5182,7 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Alineación, Balanceo y Rotación de Llantas",
     "Limpieza sensor BPS",
-    "Cambio Correas Motor y Tensor",
+    "Cambio correa de accesorios del motor",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Revisión sistema PCV",
     "Lubricación Cerraduras y Bisagras Puertas",
@@ -5186,6 +5193,7 @@ export const COTIZADOR_SEED = {
     "Rellenar tanque de UREA (AD BLUE)"
    ],
    "noIncluido": [
+    "Cambio de tensor de la correa",
     "Cambio de Filtro de Aire del A/C",
     "Cambio Filtro de Aire de Motor",
     "Cambio caucho plumillas"
@@ -5549,7 +5557,6 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Inspección nivel líquido de frenos",
     "Inspección sistema de Escape",
-    "Cambio de bujías",
     "Cambio correa HSG (arrancador y generador)",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Cambio filtro de combustible",
@@ -5561,6 +5568,7 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
     "Cambio Filtro de aire de motor",
     "Cambio Filtro de Aire del A/C",
     "Cambio caucho plumillas"
@@ -5923,7 +5931,6 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Inspección nivel líquido de frenos",
     "Inspección sistema de Escape",
-    "Cambio de bujías",
     "Cambio correa HSG (arrancador y generador)",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Cambio filtro de combustible",
@@ -5940,6 +5947,7 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
     "Cambio Filtro de aire de motor",
     "Cambio Filtro de Aire del A/C",
     "Cambio caucho plumillas"
@@ -6305,7 +6313,6 @@ export const COTIZADOR_SEED = {
     "Inspección banda rodadura Neumáticos",
     "Inspección nivel líquido de frenos",
     "Inspección sistema de Escape",
-    "Cambio de bujías",
     "Cambio correa HSG (arrancador y generador)",
     "Cambio filtro aire depósito combustible (si aplica)",
     "Cambio filtro de combustible",
@@ -6317,6 +6324,7 @@ export const COTIZADOR_SEED = {
     "Lavado exterior y aspirado interior"
    ],
    "noIncluido": [
+    "Cambio de bujías",
     "Cambio Filtro de aire de motor",
     "Cambio Filtro de Aire del A/C",
     "Cambio caucho plumillas"

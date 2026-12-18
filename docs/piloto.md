@@ -480,3 +480,10 @@ esperaba**, y pantallazo si aplica. Pablo los trae a esta bitácora.
   una fila por gestión con exactamente lo que muestra la tabla. Filtros
   nuevos en Control y Modo TV: tipo de servicio (sin distinguir
   mayúsculas/espacios) y sede. SheetJS 0.18.5 por cdnjs al primer uso.
+- **#47 Bujías y tensor "No incluido, sujeto a inspección" (18/12, v1.36.1):**
+  en 50.000/100.000/150.000 el cotizador los mostraba como incluidos, pero
+  ningún kit de Quiter trae bujías y el tensor solo aparece en el Sorento
+  MQ4 3.5 de 50.000. Pasan a no incluido en panel, tarjeta, mensaje al
+  cliente, guion y plantilla 4.1. La correa de accesorios sigue incluida
+  (los kits la traen). Pendiente: rutina por año de matrícula y contenido
+  por kit, a la espera de aprobación del Director de Posventa.

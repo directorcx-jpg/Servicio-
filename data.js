@@ -5,13 +5,13 @@
 //  Fase 3: contenido real de los 5 docs de /docs.
 //  Módulo 3: cotizador KIA real (seed de precios + detalle de servicios).
 // =============================================================
-import { COTIZADOR_SEED } from './cotizador-seed.js?v=1.34.3';
+import { COTIZADOR_SEED } from './cotizador-seed.js?v=1.36.1';
 
 export const DATA = {
 
   // ===== CONFIGURACIÓN GENERAL =====
   config: {
-    version: "1.36.0",
+    version: "1.36.1",
     fecha: "Mayo 2026",
     owner: "Pablo Andrey Rincón",
     // Backend Apps Script. URL /exec FIJA → todos los dispositivos conectan solos.
@@ -195,7 +195,7 @@ export const DATA = {
     {
       paso: 6, titulo: "Cotizar y explicar qué incluye y qué NO", tiempo: "60 seg", marca: null,
       validar: "Confirmar el tipo de combustión del vehículo (combustión, híbrido o eléctrico), porque el plan de mantenimiento cambia. Tener abierto el Cotizador con el modelo y kilometraje correctos.",
-      decir: [{ texto: '"Para el mantenimiento de los [KILOMETRAJE] de su [MODELO], el valor aproximado es de $[PRECIO]. Incluye: cambio de aceite y filtro de motor, diagnóstico eléctrico, inspección de frenos, suspensión, dirección, sistema eléctrico, alineación, balanceo, rotación de llantas y revisión de más de 30 puntos.\n\nEs importante que sepa que NO incluye cambio de filtro de aire del motor, filtro de aire acondicionado ni cauchos de plumillas; estos quedan sujetos a la inspección del técnico y se cotizan aparte. El lavado incluido es enjuague exterior y aspirado; si desea algo más completo, manejamos combos de embellecimiento."' }],
+      decir: [{ texto: '"Para el mantenimiento de los [KILOMETRAJE] de su [MODELO], el valor aproximado es de $[PRECIO]. Incluye: cambio de aceite y filtro de motor, diagnóstico eléctrico, inspección de frenos, suspensión, dirección, sistema eléctrico, alineación, balanceo, rotación de llantas y revisión de más de 30 puntos.\n\nEs importante que sepa que NO incluye cambio de filtro de aire del motor, filtro de aire acondicionado ni cauchos de plumillas; estos quedan sujetos a la inspección del técnico y se cotizan aparte. En los mantenimientos de 50.000, 100.000 y 150.000 km tampoco incluye el cambio de bujías ni del tensor de la correa: también dependen de la inspección. El lavado incluido es enjuague exterior y aspirado; si desea algo más completo, manejamos combos de embellecimiento."' }],
       hacer: "Enviar por WhatsApp el mensaje generado por el Cotizador (no la imagen genérica del manual). Registrar la tipificación «Cotización entregada».",
       escalar: "Si el cliente pide un descuento mayor al estándar autorizado, o si el modelo/kilometraje no aparece en el Cotizador, consultar al Líder de Posventa antes de comprometer un valor.",
       nota: "Tip: Si dice que está caro, apoyarse en el detalle completo de servicios. Cuando entiende todo lo que se hace, el precio se justifica solo."
@@ -384,7 +384,7 @@ export const DATA = {
       texto: "Le confirmo que su cita quedó *reagendada* para:\n\n📅 *[NUEVA_FECHA]* a las *[NUEVA_HORA]*\n📍 *[CIUDAD]*\n👤 Con *[NOMBRE_ASESOR_SERVICIO]*\n\n¡Lo esperamos! 🚗" },
 
     { id: "4.1", cat: "Cotización y precio", titulo: "Cotización de mantenimiento", usar: "Se envía el detalle del mantenimiento. Se genera desde el Cotizador del portal.", vars: ["MODELO","KM","N","PRECIO","MES_ACTUAL"],
-      texto: "*Mantenimiento [MODELO] – [KM] km* 🔧\n\n✅ *Incluye ([N] servicios):*\n• Cambio aceite y filtro motor\n• Diagnóstico eléctrico especializado\n• Inspección de frenos, suspensión, dirección\n• Alineación, balanceo y rotación de llantas\n• Revisión de [N] puntos de control\n• Prueba de ruta\n• Lavado exterior y aspirado interior\n\n⚠️ *NO incluido* (sujeto a inspección del técnico):\n• Cambio filtro aire motor\n• Cambio filtro aire A/C\n• Cambio cauchos plumillas\n\n💰 *Valor aproximado:* $[PRECIO]\n⚠️ Precios sujetos a variación: precios mes de *[MES_ACTUAL]*\n\n📋 *Llevar:* tarjeta de propiedad, manual de garantías, llave de pernos (si tiene)\n\n¿Le confirmo su cita? 📅" },
+      texto: "*Mantenimiento [MODELO] – [KM] km* 🔧\n\n✅ *Incluye ([N] servicios):*\n• Cambio aceite y filtro motor\n• Diagnóstico eléctrico especializado\n• Inspección de frenos, suspensión, dirección\n• Alineación, balanceo y rotación de llantas\n• Revisión de [N] puntos de control\n• Prueba de ruta\n• Lavado exterior y aspirado interior\n\n⚠️ *NO incluido* (sujeto a inspección del técnico):\n• Cambio filtro aire motor\n• Cambio filtro aire A/C\n• Cambio cauchos plumillas\n• Bujías y tensor de la correa (aplica en 50.000, 100.000 y 150.000 km)\n\n💰 *Valor aproximado:* $[PRECIO]\n⚠️ Precios sujetos a variación: precios mes de *[MES_ACTUAL]*\n\n📋 *Llevar:* tarjeta de propiedad, manual de garantías, llave de pernos (si tiene)\n\n¿Le confirmo su cita? 📅" },
     { id: "4.2", cat: "Cotización y precio", titulo: "No cumple kilometraje aún", usar: "El cliente tiene pocos kilómetros y no le corresponde mantenimiento todavía.", vars: ["KM_ACTUAL","KM_SIGUIENTE"],
       texto: "¡Perfecto! Con *[KM_ACTUAL]* km aún tienes margen tranquilo. Tu primer mantenimiento sería al llegar a los *[KM_SIGUIENTE]* km o al cumplir el año, lo primero que pase.\n\nTe recomiendo que estés pendiente del kilometraje y cuando te acerques nos escribas por aquí o nos llames para agendarte. Nosotros también te vamos a estar recordando. 😊\n\nY si antes de eso tienes alguna duda o necesitas algo para tu vehículo, aquí estamos para ayudarte. 🚗" },
 
