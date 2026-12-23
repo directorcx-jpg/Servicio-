@@ -487,3 +487,8 @@ esperaba**, y pantallazo si aplica. Pablo los trae a esta bitácora.
   cliente, guion y plantilla 4.1. La correa de accesorios sigue incluida
   (los kits la traen). Pendiente: rutina por año de matrícula y contenido
   por kit, a la espera de aprobación del Director de Posventa.
+- **#49 Enlace "Abrir encuesta" en la nota (23/12, v1.36.2):** en la tarjeta
+  de Casos internos, el detalle del caso y el aviso "Gestionando caso
+  interno", la URL de la nota del solicitante se muestra como un solo enlace
+  "Abrir encuesta" que abre en pestaña nueva. Las encuestas llegan solas desde
+  la hoja diaria por `ingestar-encuestas` (spec 2026-12-22-ingesta-encuestas).

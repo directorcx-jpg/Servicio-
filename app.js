@@ -3,7 +3,7 @@
 //  Lógica: autenticación + roles, navegación, panel de cierre
 //  unificado con estado reactivo (S), cotizador local y salidas.
 // =============================================================
-import { DATA } from './data.js?v=1.36.1';
+import { DATA } from './data.js?v=1.36.2';
 import { COTIZADOR_HORAS } from './cotizador-horas-seed.js?v=1.27.0';
 import { supabaseEnabled } from './src/lib/supabaseClient.js';
 import { signInWithGoogle, signOut, getCurrentSession, loadUserProfile, onAuthStateChange } from './src/lib/auth.js?v=1.34.2';
@@ -505,6 +505,16 @@ function renderHome(){
 //  HELPERS de render
 // =============================================================
 function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// Nota del solicitante con las URL (https://…) como un solo enlace "Abrir
+// encuesta" en pestaña nueva (si la nota ya dice "Abrir encuesta:" antes de
+// la URL, ese rótulo se reemplaza por el enlace). El resto se escapa con esc().
+function notaConEnlaces(s){
+  return esc(s).replace(/(?:Abrir encuesta:\s*)?(https?:\/\/[^\s"'<>]+)/g, (_, url) => {
+    const fin = (url.match(/[.,;:)\]]+$/) || [''])[0];
+    const href = fin ? url.slice(0, -fin.length) : url;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--ac);font-weight:600;text-decoration:underline">Abrir encuesta</a>${fin}`;
+  });
+}
 function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
 function viewHead(title, badges){
   return `<h1 class="ft-title">${title}</h1>${badges?`<div class="badges">${badges}</div>`:''}`;
@@ -946,7 +956,7 @@ function renderBandeja(){
           <span class="caso-timer" style="font-family:var(--fm);font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;background:${rojo?'var(--wrs)':'var(--bgs)'};color:${rojo?'var(--wr)':'var(--tx2)'}"><i class="fas fa-clock"></i> ${tiempoTranscurrido(g._ts||0)}</span>
         </div>
       </div>
-      ${g.notaSolicitante?`<div class="al in" style="margin-top:8px;font-size:11px"><i class="fas fa-quote-left"></i><div>${esc(g.notaSolicitante)}</div></div>`:''}
+      ${g.notaSolicitante?`<div class="al in" style="margin-top:8px;font-size:11px"><i class="fas fa-quote-left"></i><div>${notaConEnlaces(g.notaSolicitante)}</div></div>`:''}
       <button class="btn btn-ok caso-gestionar" data-id="${esc(g.id)}" style="margin-top:8px"><i class="fas fa-headset"></i> Gestionar caso</button>
     </div>`;
   }).join('') : emptyState('fa-check-circle','Sin pendientes','No hay casos pendientes por gestionar.');
@@ -2111,7 +2121,7 @@ function openCaseDetail(id){
         ${!editable?'<span class="badge" style="background:var(--wrs);color:var(--wr)"><i class="fas fa-eye"></i> Solo lectura</span>':''}
       </div>
 
-      ${g.notaSolicitante?`<div class="al in" style="margin-bottom:12px"><i class="fas fa-quote-left"></i><div><strong>Nota del solicitante:</strong> ${esc(g.notaSolicitante)}${g.grupoChat?`<div style="font-size:10px;color:var(--tx3);margin-top:3px">Origen: ${esc(g.grupoChat)} · Radicó: ${esc(g.radicadoPor||'—')}</div>`:''}</div></div>`:''}
+      ${g.notaSolicitante?`<div class="al in" style="margin-bottom:12px"><i class="fas fa-quote-left"></i><div><strong>Nota del solicitante:</strong> ${notaConEnlaces(g.notaSolicitante)}${g.grupoChat?`<div style="font-size:10px;color:var(--tx3);margin-top:3px">Origen: ${esc(g.grupoChat)} · Radicó: ${esc(g.radicadoPor||'—')}</div>`:''}</div></div>`:''}
 
       ${gestionable?`<button class="btn btn-ac btn-big" id="mdGestionar" style="margin-bottom:12px"><i class="fas fa-headset"></i> Gestionar en el panel →</button>
       <div style="font-size:10px;color:var(--tx3);margin:-6px 0 12px;text-align:center">La tipificación y la cita se registran únicamente desde el Panel de Cierre.</div>`:''}
@@ -3980,7 +3990,7 @@ function renderCasoActivoBanner(g){
   b.style.display = 'flex';
   b.innerHTML = `<i class="fas fa-inbox" style="color:var(--ac);margin-top:2px"></i>
     <div style="flex:1"><strong>Gestionando caso interno</strong> · ${esc(g.servicio||'')} (Cola ${esc(g.cola||'—')})
-    ${g.notaSolicitante?`<div style="color:var(--tx2);margin-top:3px"><em>"${esc(g.notaSolicitante)}"</em></div>`:''}</div>
+    ${g.notaSolicitante?`<div style="color:var(--tx2);margin-top:3px"><em>"${notaConEnlaces(g.notaSolicitante)}"</em></div>`:''}</div>
     <button class="ib" onclick="cancelarCasoActivo()" title="Cancelar" style="width:22px;height:22px;font-size:11px"><i class="fas fa-xmark"></i></button>`;
 }
 function cancelarCasoActivo(){
